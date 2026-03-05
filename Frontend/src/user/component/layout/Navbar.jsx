@@ -34,7 +34,7 @@ const Navbar = () => {
         {/* LOGO ALWAYS SHOW */}
         <div className="flex items-center gap-3 cursor-pointer">
           <Link to="/">
-            <img src={logo} alt="logo" className="w-20 h-20 object-contain" />
+            <img src={logo} alt="logo" className="w-28 h-28 object-contain" />
           </Link>
         </div>
 

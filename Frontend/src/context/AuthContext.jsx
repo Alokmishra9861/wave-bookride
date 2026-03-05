@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
     const restore = async () => {
       try {
         // Confirm session with the server — httpOnly cookie sent automatically
-        const res = await api.get("/auth/verify");
+        const res = await api.get("/auth/me");
         if (cancelled) return;
 
         if (res.data?.success) {
@@ -57,7 +57,9 @@ export function AuthProvider({ children }) {
     };
 
     restore();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // ── login(userData) ───────────────────────────────────────────────────────

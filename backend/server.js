@@ -15,6 +15,13 @@ const MONGODB_URI = process.env.MONGO_URI || "mongodb://localhost:27017/wave";
 const NODE_ENV = process.env.NODE_ENV || "development";
 
 // ============================================
+// STRIPE WEBHOOK (must be BEFORE express.json)
+// ============================================
+// express.raw preserves the raw Buffer that Stripe needs for signature verification
+import { handleWebhook } from "./controllers/customer/stripeController.js";
+app.post("/webhook", express.raw({ type: "application/json" }), handleWebhook);
+
+// ============================================
 // MIDDLEWARE
 // ============================================
 
@@ -86,6 +93,8 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/drivers", driverRoutes);
 app.use("/api/driver", driverPanelRoutes);
 app.use("/api/admin", adminRoutes);
+
+// (Stripe webhook is registered at the top of this file, before express.json middleware)
 
 // ============================================
 // 404 + ERROR HANDLERS

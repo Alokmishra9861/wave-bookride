@@ -128,7 +128,7 @@ export default function BookingHistory() {
                   </div>
 
                   <div className="text-xl font-extrabold text-gray-900">
-                    ₹{b.fare}
+                    ${b.fare}
                   </div>
                 </div>
               </div>

@@ -7,17 +7,23 @@ import {
   assignDriver,
   cancelRide,
   getAvailableDrivers,
+  estimateFare,
+  getVehicleTypes,
 } from "../../controllers/customer/rideController.js";
 
 import { authenticateToken } from "../../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-/* CUSTOMER ROUTES */
+/* ── Public fare & vehicle endpoints (no auth needed) ─── */
+router.get("/vehicle-types", getVehicleTypes); // load admin-set vehicle list
+router.post("/estimate-fare", estimateFare); // calculate fare for a route
+
+/* ── Customer authenticated routes ─── */
 router.post("/book", authenticateToken, bookRide);
 router.get("/my-rides", authenticateToken, getMyBookings);
 
-/* ADMIN ROUTES */
+/* ── Admin routes ─── */
 router.get("/", getRides);
 router.get("/:id", authenticateToken, getRideById);
 router.patch("/:id/assign", assignDriver);

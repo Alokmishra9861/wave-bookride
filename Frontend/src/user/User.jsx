@@ -127,7 +127,7 @@ const User = ({ children }) => {
                 <div className="flex justify-between">
                   <span className="text-gray-600">Total Spent:</span>
                   <span className="font-semibold">
-                    ₹{user?.totalSpent || 0}
+                    ${user?.totalSpent || 0}
                   </span>
                 </div>
               </div>
@@ -216,7 +216,7 @@ const User = ({ children }) => {
                               </p>
                             </div>
                             <p className="font-bold text-blue-600">
-                              ₹{ride.totalFare || 0}
+                              ${ride.totalFare || 0}
                             </p>
                           </div>
                         </div>

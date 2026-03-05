@@ -1,149 +1,218 @@
-import User from "../../models/User.js";
 import bcrypt from "bcryptjs";
-import generateToken from "../../utils/generateToken.js";
-import uploadToCloudinary from "../../utils/uploadToCloudinary.js";
+import jwt from "jsonwebtoken";
+import Driver from "../../models/Drivers.js";
+import User from "../../models/User.js";
 
-export async function registerDriver(req, res) {
+const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_EXPIRE = process.env.JWT_EXPIRE || "7d";
+
+/*
+==============================
+REGISTER DRIVER
+POST /api/drivers/register
+==============================
+*/
+export const registerDriver = async (req, res) => {
   try {
-    const {
-      firstName,
-      lastName,
-      username,
+    let {
       email,
-      phone,
       password,
-      designation,
-      zones,
-      commissionType,
-      commissionValue,
-
-      addressLine1,
-      addressLine2,
-      city,
-      state,
-      pincode,
-
-      aadhaarNumber,
-      panNumber,
+      firstName,
+      middleName,
+      lastName,
+      licenseNumber,
+      dlState,
+      ssn,
+      vehicleModel,
+      plateNumber,
     } = req.body;
 
-    // ✅ Basic validation
     if (
-      !firstName ||
-      !phone ||
+      !email ||
       !password ||
-      !designation ||
-      !zones ||
-      !aadhaarNumber ||
-      !panNumber
+      !firstName ||
+      !lastName ||
+      !licenseNumber ||
+      !dlState ||
+      !ssn ||
+      !vehicleModel ||
+      !plateNumber
     ) {
-      return res.status(400).json({ message: "Required fields missing" });
-    }
-
-    // ✅ Parse zones safely
-    const parsedZones = typeof zones === "string" ? zones.split(",") : zones;
-
-    // ✅ Check duplicate user
-    const exists = await User.findOne({
-      $or: [{ phone }, { email }, { username }],
-    });
-
-    if (exists) {
-      return res.status(400).json({ message: "User already exists" });
-    }
-
-    // ✅ Check duplicate Aadhaar / PAN
-    const kycExists = await User.findOne({
-      $or: [{ aadhaarNumber }, { panNumber }],
-    });
-
-    if (kycExists) {
       return res.status(400).json({
-        message: "Aadhaar or PAN already registered",
+        success: false,
+        message: "All required fields must be provided",
       });
     }
 
-    const hashed = await bcrypt.hash(password, 10);
+    email = email.toLowerCase();
 
-    // ✅ Upload documents to Cloudinary (safe helper)
-    const documents = {};
+    // SSN validation
+    if (!/^\d{9}$/.test(ssn)) {
+      return res.status(400).json({
+        success: false,
+        message: "SSN must be exactly 9 digits",
+      });
+    }
 
-    const uploadIfExists = async (key, folder) => {
-      if (!req.files?.[key]) return;
-      const result = await uploadToCloudinary(req.files[key][0], folder);
-      documents[key] = result.secure_url;
-    };
+    const ssnLast4 = ssn.slice(-4);
 
-    await uploadIfExists("aadhaarImage", "drivers/aadhaar");
-    await uploadIfExists("panImage", "drivers/pan");
-    await uploadIfExists("passportPhoto", "drivers/passport");
-    await uploadIfExists("companyCertificate", "drivers/company");
+    // Check existing user
+    const existingUser = await User.findOne({ email });
 
-    const driver = await User.create({
-      firstName,
-      lastName,
-      username,
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: "Email already registered",
+      });
+    }
+
+    const fullName = `${firstName} ${middleName || ""} ${lastName}`.trim();
+
+    // Create user (password hashed by User model pre-save hook)
+    const user = await User.create({
+      name: fullName,
       email,
-      phone,
-      password: hashed,
-      role: "driver",
+      password,
+      accountType: "driver",
+    });
 
-      designation,
-      zones: parsedZones,
-      commissionType,
-      commissionValue,
+    // Create driver profile
+    const driver = await Driver.create({
+      user: user._id,
+      firstName,
+      middleName,
+      lastName,
+      licenseNumber,
+      dlState,
+      ssnLast4,
 
-      address: {
-        addressLine1,
-        addressLine2,
-        city,
-        state,
-        pincode,
+      vehicle: {
+        model: vehicleModel,
+        plateNumber,
       },
 
-      aadhaarNumber,
-      panNumber,
-      documents,
-
       driverStatus: "pending",
+      backgroundCheckStatus: "pending",
     });
 
     res.status(201).json({
       success: true,
-      message: "Driver registered, waiting for admin approval",
+      message: "Driver registered successfully. Awaiting verification.",
       driverId: driver._id,
-      token: generateToken(driver),
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-}
+    console.error("Driver Register Error:", error);
 
-export async function loginDriver(req, res) {
-  try {
-    const { phone, password } = req.body;
-    const driver = await User.findOne({ phone, role: "driver" }).select(
-      "+password",
-    );
-
-    if (!driver) return res.status(404).json({ message: "Driver not found" });
-
-    if (driver.driverStatus !== "approved") {
-      return res.status(403).json({ message: "Driver not approved by admin" });
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "Duplicate field detected",
+      });
     }
 
-    const isMatch = await bcrypt.compare(password, driver.password);
-
-    if (!isMatch)
-      return res.status(401).json({ message: "Invalid credentials" });
-
-    // ✅ Remove password before sending response
-    driver.password = undefined;
-
-    res.json({ token: generateToken(driver), driver });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
   }
-}
+};
 
-export default { registerDriver, loginDriver };
+/*
+==============================
+LOGIN DRIVER
+POST /api/drivers/login
+==============================
+*/
+export const loginDriver = async (req, res) => {
+  try {
+    let { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and password required",
+      });
+    }
+
+    email = email.toLowerCase();
+
+    // Find user
+    const user = await User.findOne({ email }).select("+password");
+
+    console.log("Login Attempt:", user);
+
+    if (!user || user.accountType !== "driver") {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid credentials",
+      });
+    }
+    console.log("Entered password:", password);
+    console.log("DB password:", user.password);
+
+    const isMatch = await bcrypt.compare(password, user.password);
+
+    console.log("Password match:", isMatch);
+
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid credentials",
+      });
+    }
+
+    // Get driver profile
+    const driver = await Driver.findOne({ user: user._id });
+
+    if (!driver) {
+      return res.status(404).json({
+        success: false,
+        message: "Driver profile not found",
+      });
+    }
+
+    // Check approval
+    if (driver.driverStatus !== "approved") {
+      return res.status(403).json({
+        success: false,
+        message: "Driver not approved by admin yet",
+      });
+    }
+
+    if (driver.backgroundCheckStatus !== "clear") {
+      return res.status(403).json({
+        success: false,
+        message: "Background check not cleared",
+      });
+    }
+
+    // Generate JWT
+    const token = jwt.sign(
+      {
+        userId: user._id,
+        role: "driver",
+      },
+      JWT_SECRET,
+      { expiresIn: JWT_EXPIRE },
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Login successful",
+      token,
+      driver: {
+        id: driver._id,
+        name: `${driver.firstName} ${driver.lastName}`,
+        vehicle: driver.vehicle,
+        status: driver.driverStatus,
+      },
+    });
+  } catch (error) {
+    console.error("Driver Login Error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};

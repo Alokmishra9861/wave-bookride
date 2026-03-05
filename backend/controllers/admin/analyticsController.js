@@ -1,9 +1,8 @@
 // controllers/admin/analyticsController.js
-import Booking from "../../models/Booking.js"; // Booking is your real booking model
+import Booking from "../../models/Booking.js";
 import User from "../../models/User.js";
-import Driver from "../../models/Driver.js";
+import Driver from "../../models/Drivers.js";
 const Ride = Booking; // alias so rest of file works unchanged
-import Driver from "../../models/Driver.js";
 
 const MONTHS = [
   "Jan",

@@ -44,6 +44,8 @@ import PreBook from "../pages/PreBook";
 import About from "../pages/About";
 import Login from "../pages/Login";
 import Signup from "../pages/Signup";
+import PaymentPage from "../pages/PaymentPage";
+import BookingSuccess from "../pages/BookingSuccess";
 
 // ── PROTECTED — Customer pages (src/user/pages/) ─────────────────────────────
 import MyRides from "../user/pages/myRides";
@@ -154,6 +156,26 @@ export default function AppRoutes() {
           <AlreadyLoggedIn>
             <Signup />
           </AlreadyLoggedIn>
+        }
+      />
+
+      {/* Stripe payment form — protected, customer only */}
+      <Route
+        path="/payment"
+        element={
+          <RequireAuth role="customer">
+            <PaymentPage />
+          </RequireAuth>
+        }
+      />
+
+      {/* Booking success page — protected, customer only */}
+      <Route
+        path="/booking-success"
+        element={
+          <RequireAuth role="customer">
+            <BookingSuccess />
+          </RequireAuth>
         }
       />
 

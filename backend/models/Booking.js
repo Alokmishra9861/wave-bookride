@@ -165,6 +165,14 @@ const bookingSchema = new mongoose.Schema(
     promoCode: String,
     accessibilityNeeds: String,
 
+    // ── Booking Reference (human-readable ID) ──────────────────────────────
+    bookingRef: {
+      type: String,
+      unique: true,
+      sparse: true, // allows null during construction; set in pre-save
+      default: null,
+    },
+
     // ── OTP for ride start ──────────────────────────────────────────────────
     // Auto-generated on booking creation, driver uses it to start the ride
     rideOtp: {
@@ -191,12 +199,18 @@ bookingSchema.index({ createdAt: -1 });
 // PRE-SAVE HOOKS
 // ============================================
 
-// Auto-generate a 6-digit OTP whenever a new booking is created
-bookingSchema.pre("save", function (next) {
-  if (this.isNew && !this.rideOtp) {
-    this.rideOtp = Math.floor(100000 + Math.random() * 900000).toString();
+// Auto-generate OTP and bookingRef whenever a new booking is created
+bookingSchema.pre("save", async function () {
+  if (this.isNew) {
+    if (!this.rideOtp) {
+      this.rideOtp = Math.floor(100000 + Math.random() * 900000).toString();
+    }
+    if (!this.bookingRef) {
+      const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+      this.bookingRef = `WV-${date}-${rand}`;
+    }
   }
-  next();
 });
 
 // ============================================

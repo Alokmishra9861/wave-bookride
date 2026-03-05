@@ -1,4 +1,4 @@
-// src/pages/Home.jsx
+﻿// src/pages/Home.jsx
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -13,6 +13,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import logo from "../assets/logo.png";
 
 const Home = () => {
   const { isAuthenticated, user, logout } = useAuth();
@@ -136,33 +137,34 @@ const Home = () => {
           NAVBAR
       ══════════════════════════════════════════════════════ */}
       <nav className="bg-white shadow-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-7xl mx-auto px-6 p-2">
           <div className="flex items-center justify-between h-16">
             {/* Brand */}
-            <Link
-              to="/"
-              className="text-xl font-extrabold tracking-tight text-gray-900"
-            >
-              Wave<span className="text-blue-600">Rides</span>
+            <Link to="/">
+              <img
+                src={logo}
+                alt="Wave"
+                className="h-20 w-auto object-contain"
+              />
             </Link>
 
             {/* Desktop links */}
             <div className="hidden md:flex items-center gap-1">
               <Link
                 to="/booking"
-                className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                className="px-4 py-2 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-100 transition-colors"
               >
                 Book
               </Link>
               <Link
                 to="/prebook"
-                className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                className="px-4 py-2 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-100 transition-colors"
               >
                 Prebook
               </Link>
               <Link
                 to="/about"
-                className="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                className="px-4 py-2 rounded-lg text-sm font-bold text-gray-600 hover:bg-gray-100 transition-colors"
               >
                 About
               </Link>

@@ -91,7 +91,7 @@ const Wallet = () => {
             <div className="bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg shadow-lg p-8 text-white">
               <p className="text-blue-100 mb-2">Current Balance</p>
               <h2 className="text-5xl font-bold mb-6">
-                ₹{loading ? "..." : walletData?.balance?.toFixed(2) || "0.00"}
+                ${loading ? "..." : walletData?.balance?.toFixed(2) || "0.00"}
               </h2>
               <div className="flex gap-4">
                 <button
@@ -115,7 +115,7 @@ const Wallet = () => {
                   {/* Amount */}
                   <div>
                     <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Amount (₹)
+                      Amount ($)
                     </label>
                     <input
                       type="number"
@@ -141,7 +141,7 @@ const Wallet = () => {
                           onClick={() => setAmount(quickAmount.toString())}
                           className="py-2 px-3 border border-gray-300 rounded-lg hover:bg-blue-50 transition font-medium"
                         >
-                          ₹{quickAmount}
+                          ${quickAmount}
                         </button>
                       ))}
                     </div>
@@ -211,7 +211,7 @@ const Wallet = () => {
                               : "text-red-600"
                           }`}
                         >
-                          {transaction.type === "credit" ? "+" : "-"}₹
+                          {transaction.type === "credit" ? "+" : "-"}$
                           {transaction.amount?.toFixed(2) || "0.00"}
                         </p>
                       </div>
@@ -268,7 +268,7 @@ const Wallet = () => {
                 <div>
                   <p className="text-sm text-gray-600">Available Balance</p>
                   <p className="text-xl font-bold text-gray-900">
-                    ₹{(walletData?.balance || 0).toFixed(2)}
+                    ${(walletData?.balance || 0).toFixed(2)}
                   </p>
                 </div>
                 <div>

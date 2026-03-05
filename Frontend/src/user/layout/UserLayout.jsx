@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import logo from "../../assets/logo.png";
 
 export default function UserLayout() {
   const { user, logout } = useAuth();
@@ -27,31 +28,12 @@ export default function UserLayout() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Brand */}
-            <NavLink to="/" className="flex items-center gap-2.5 flex-shrink-0">
-              <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-md shadow-blue-200">
-                <svg
-                  className="w-5 h-5 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M3 4h13l3 9H3V4zm0 0l-2 5"
-                  />
-                </svg>
-              </div>
-              <span className="text-lg font-extrabold text-slate-900 tracking-tight">
-                WaveRides
-              </span>
+            <NavLink to="/" className="flex items-center flex-shrink-0">
+              <img
+                src={logo}
+                alt="Wave"
+                className="h-16 w-auto object-contain"
+              />
             </NavLink>
 
             {/* Desktop nav links */}

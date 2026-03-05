@@ -107,37 +107,6 @@ export const adminLogin = async (req, res) => {
   }
 };
 
-import Ride from "../../models/Ride.js";
-import Booking from "../../models/Booking.js";
-
-/**
- * @desc   Search available rides
- * @route  POST /api/rides/search
- * @access Private
- */
-export const searchRides = async (req, res) => {
-  try {
-    const { pickup, drop, passengers } = req.body;
-
-    const rides = await Ride.find({
-      pickupLocation: { $regex: pickup, $options: "i" },
-      dropoffLocation: { $regex: drop, $options: "i" },
-      availableSeats: { $gte: passengers || 1 },
-      status: "available",
-    }).sort({ createdAt: -1 });
-
-    res.json({
-      success: true,
-      data: rides,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-};
-
 /**
  * @desc   Get ride by ID
  * @route  GET /api/rides/:id

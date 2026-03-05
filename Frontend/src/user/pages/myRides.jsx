@@ -25,7 +25,8 @@ const MyRides = () => {
     try {
       setLoading(true);
       const data = await getUserBookings();
-      setBookings(data.data || []);
+      // backend returns { data: { bookings: [...] } } or { data: [...] }
+      setBookings(data?.data?.bookings || data?.data || []);
     } catch (err) {
       setError("Failed to load bookings");
       console.error(err);
@@ -109,7 +110,10 @@ const MyRides = () => {
               <div className="flex justify-between items-start mb-4">
                 <div>
                   <h3 className="text-xl font-bold text-gray-900">
-                    {booking.pickupLocation} → {booking.dropoffLocation}
+                    {booking.pickupLocation?.address || booking.pickupLocation}{" "}
+                    →{" "}
+                    {booking.dropoffLocation?.address ||
+                      booking.dropoffLocation}
                   </h3>
                   <p className="text-gray-600 text-sm mt-1">
                     Ride ID: {booking._id?.substring(0, 8) || "N/A"}

@@ -1,18 +1,22 @@
 // routes/customerRoutes/paymentRoutes.js
 // Mounted at: /api/payments
 import express from "express";
-// import {
-//   createPaymentIntent,
-//   confirmPayment,
-// } from "../../controllers/admin/paymentController.js"; // TODO: These functions don't exist in paymentController
+import {
+  createPaymentIntent,
+  confirmBooking,
+  getStripeConfig,
+} from "../../controllers/customer/stripeController.js";
 import { protect } from "../../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-// POST /api/payments/create-intent  — create Stripe PaymentIntent
-// router.post("/create-intent", protect, createPaymentIntent); // TODO: createPaymentIntent function doesn't exist
+// GET /api/payments/config  — return publishable key (public)
+router.get("/config", getStripeConfig);
 
-// POST /api/payments/confirm  — verify PaymentIntent succeeded + update booking
-// router.post("/confirm", protect, confirmPayment); // TODO: confirmPayment function doesn't exist
+// POST /api/payments/create-intent  — create Stripe PaymentIntent
+router.post("/create-intent", protect, createPaymentIntent);
+
+// POST /api/payments/confirm  — verify PaymentIntent succeeded + create booking
+router.post("/confirm", protect, confirmBooking);
 
 export default router;

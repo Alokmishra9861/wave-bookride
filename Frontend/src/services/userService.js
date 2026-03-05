@@ -62,7 +62,7 @@ export const getUserDashboard = async () => {
 // Get user bookings
 export const getUserBookings = async () => {
   try {
-    const response = await api.get("/bookings");
+    const response = await api.get("/bookings/my");
     return response.data;
   } catch (error) {
     console.error("Error fetching bookings:", error);

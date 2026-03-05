@@ -1,21 +1,21 @@
 const FARE_CONFIG = {
   economy: {
-    baseFare: 50,
-    perKmRate: 15,
-    perMinRate: 2,
-    minFare: 50,
+    baseFare: 3,
+    perKmRate: 1.5,
+    perMinRate: 0.25,
+    minFare: 5,
   },
   premium: {
-    baseFare: 100,
-    perKmRate: 25,
-    perMinRate: 3,
-    minFare: 100,
+    baseFare: 5,
+    perKmRate: 2.5,
+    perMinRate: 0.35,
+    minFare: 8,
   },
   xl: {
-    baseFare: 150,
-    perKmRate: 35,
-    perMinRate: 4,
-    minFare: 150,
+    baseFare: 7,
+    perKmRate: 3.5,
+    perMinRate: 0.45,
+    minFare: 10,
   },
 };
 
@@ -112,7 +112,7 @@ export const calculateRideFare = (
 };
 
 export const formatCurrency = (amount) => {
-  return `₹${Math.round(amount).toLocaleString("en-IN")}`;
+  return `$${Math.round(amount).toLocaleString("en-US")}`;
 };
 
 export const formatDuration = (minutes) => {
