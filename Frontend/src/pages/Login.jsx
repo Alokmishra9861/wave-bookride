@@ -1,29 +1,25 @@
 ﻿import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Eye, EyeOff, Mail, Lock, ChevronRight, AlertCircle } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Mail,
+  Lock,
+  ChevronRight,
+  AlertCircle,
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
 
 const ROLES = [
   {
-    id: "customer",
-    label: "Rider",
+    id: "user",
+    label: "User",
     icon: "🧑",
     endpoint: "/auth/login",
     accent: "#2563EB",
     accentBg: "#EFF6FF",
     accentText: "#1D4ED8",
-    sendAccountType: true,
-  },
-  {
-    id: "driver",
-    label: "Driver",
-    icon: "🚗",
-    endpoint: "/auth/login",
-    accent: "#059669",
-    accentBg: "#ECFDF5",
-    accentText: "#047857",
-    sendAccountType: true,
   },
   {
     id: "admin",
@@ -33,12 +29,11 @@ const ROLES = [
     accent: "#7C3AED",
     accentBg: "#F5F3FF",
     accentText: "#6D28D9",
-    sendAccountType: false,
   },
 ];
 
 export default function Login() {
-  const [role, setRole] = useState("customer");
+  const [role, setRole] = useState("user");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPwd, setShowPwd] = useState(false);
@@ -65,10 +60,14 @@ export default function Login() {
     try {
       setLoading(true);
 
-      // /auth/login requires accountType in body; /admin/login does not
-      const body = currentRole.sendAccountType
-        ? { email: email.trim().toLowerCase(), password, accountType: role }
-        : { email: email.trim().toLowerCase(), password };
+      const body =
+        role === "user"
+          ? {
+              email: email.trim().toLowerCase(),
+              password,
+              accountType: "customer",
+            }
+          : { email: email.trim().toLowerCase(), password };
 
       const res = await api.post(currentRole.endpoint, body);
 
@@ -77,23 +76,21 @@ export default function Login() {
         return;
       }
 
+      // Both user and admin endpoints return { data: { user, token } }
       const { user, token } = res.data.data;
 
-      // Update AuthContext (stores user, clears stale tokens)
+      // Update AuthContext
       login(user);
 
-      // Re-store token AFTER login() clears it — axios interceptor reads it
+      // Persist token for axios interceptor
       if (token) {
         localStorage.setItem("token", token);
         localStorage.setItem("authToken", token);
       }
 
       // Role-based redirect
-      const accountType = user.accountType || role;
-      if (accountType === "admin") {
+      if (role === "admin") {
         navigate("/admin/dashboard", { replace: true });
-      } else if (accountType === "driver") {
-        navigate("/driver/dashboard", { replace: true });
       } else {
         navigate("/", { replace: true });
       }
@@ -122,7 +119,9 @@ export default function Login() {
             <div className="w-9 h-9 bg-white rounded-xl flex items-center justify-center shadow-lg">
               <span className="text-lg">🌊</span>
             </div>
-            <span className="text-white text-xl font-bold tracking-tight">Wave</span>
+            <span className="text-white text-xl font-bold tracking-tight">
+              Wave
+            </span>
           </div>
         </div>
 
@@ -130,16 +129,20 @@ export default function Login() {
         <div className="relative z-10 px-12 pb-4">
           <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 mb-6">
             <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            <span className="text-white/80 text-sm font-medium">Available 24/7</span>
+            <span className="text-white/80 text-sm font-medium">
+              Available 24/7
+            </span>
           </div>
           <h1 className="text-5xl font-extrabold text-white leading-tight tracking-tight mb-4">
-            Your ride,<br />
+            Your ride,
+            <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-violet-400">
               your rules.
             </span>
           </h1>
           <p className="text-gray-300 text-lg leading-relaxed max-w-sm">
-            Book instantly, pre-schedule in advance, or share the fare — all in one place.
+            Book instantly, pre-schedule in advance, or share the fare — all in
+            one place.
           </p>
         </div>
 
@@ -161,7 +164,6 @@ export default function Login() {
       {/* RIGHT — Form */}
       <div className="flex-1 flex items-center justify-center px-6 py-12 bg-gray-50">
         <div className="w-full max-w-md">
-
           {/* Mobile brand */}
           <div className="flex items-center gap-2 mb-8 lg:hidden">
             <div className="w-8 h-8 bg-gray-950 rounded-xl flex items-center justify-center">
@@ -172,8 +174,12 @@ export default function Login() {
 
           {/* Heading */}
           <div className="mb-8">
-            <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight">Welcome back</h2>
-            <p className="text-gray-500 mt-1.5">Sign in to continue your journey.</p>
+            <h2 className="text-3xl font-extrabold text-gray-900 tracking-tight">
+              Welcome back
+            </h2>
+            <p className="text-gray-500 mt-1.5">
+              Sign in to continue your journey.
+            </p>
           </div>
 
           {/* Role tabs */}
@@ -182,7 +188,10 @@ export default function Login() {
               <button
                 key={r.id}
                 type="button"
-                onClick={() => { setRole(r.id); setError(""); }}
+                onClick={() => {
+                  setRole(r.id);
+                  setError("");
+                }}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
                   role === r.id
                     ? "bg-white text-gray-900 shadow-sm"
@@ -251,7 +260,11 @@ export default function Login() {
                     className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                     tabIndex={-1}
                   >
-                    {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPwd ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -298,8 +311,8 @@ export default function Login() {
             </form>
           </div>
 
-          {/* Sign up link — hidden for admin */}
-          {role !== "admin" && (
+          {/* Signup link — user only */}
+          {role === "user" && (
             <p className="mt-6 text-center text-sm text-gray-500">
               Don&apos;t have an account?{" "}
               <Link
@@ -312,20 +325,19 @@ export default function Login() {
             </p>
           )}
 
-          {/* Role hint */}
+          {/* Role switch hint */}
           <p className="mt-3 text-center text-xs text-gray-400">
             Signing in as{" "}
-            <span className="font-semibold" style={{ color: currentRole.accentText }}>
+            <span
+              className="font-semibold"
+              style={{ color: currentRole.accentText }}
+            >
               {currentRole.icon} {currentRole.label}
             </span>
-            {" — wrong role? "}
+            {" — wrong panel? "}
             <button
               type="button"
-              onClick={() =>
-                setRole(
-                  role === "customer" ? "driver" : role === "driver" ? "admin" : "customer"
-                )
-              }
+              onClick={() => setRole(role === "user" ? "admin" : "user")}
               className="underline"
             >
               Switch

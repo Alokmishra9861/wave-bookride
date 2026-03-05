@@ -234,7 +234,7 @@ export default function Sidebar({ collapsed, setCollapsed }) {
           <img
             src={logo}
             alt="WaveRides"
-            className="w-12 h-12 object-contain"
+            className="w-16 h-16 object-contain"
           />
         </div>
         {!collapsed && (

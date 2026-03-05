@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import Driver from "../../models/Drivers.js";
 import User from "../../models/User.js";
+import mongoose from "mongoose";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRE = process.env.JWT_EXPIRE || "7d";
@@ -209,6 +210,95 @@ export const loginDriver = async (req, res) => {
     });
   } catch (error) {
     console.error("Driver Login Error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+
+/*
+==============================
+UPDATE DRIVER PROFILE
+PUT /api/driver/profile
+Requires: Authorization: Bearer <token>
+==============================
+*/
+export const updateDriverProfile = async (req, res) => {
+  try {
+    const userId = req.userId; // set by auth middleware
+
+    const {
+      firstName,
+      middleName,
+      lastName,
+      licenseNumber,
+      dlState,
+      vehicleModel,
+      plateNumber,
+      latitude,
+      longitude,
+      isOnline,
+    } = req.body;
+
+    const driver = await Driver.findOne({ user: userId });
+
+    if (!driver) {
+      return res.status(404).json({
+        success: false,
+        message: "Driver profile not found",
+      });
+    }
+
+    // Update allowed fields
+    if (firstName !== undefined) driver.firstName = firstName.trim();
+    if (middleName !== undefined) driver.middleName = middleName.trim();
+    if (lastName !== undefined) driver.lastName = lastName.trim();
+    if (licenseNumber !== undefined)
+      driver.licenseNumber = licenseNumber.trim();
+    if (dlState !== undefined) driver.dlState = dlState.trim();
+    if (vehicleModel !== undefined) driver.vehicle.model = vehicleModel.trim();
+    if (plateNumber !== undefined)
+      driver.vehicle.plateNumber = plateNumber.trim();
+    if (typeof isOnline === "boolean") driver.isOnline = isOnline;
+
+    // Location update
+    if (latitude !== undefined && longitude !== undefined) {
+      driver.currentLocation = {
+        type: "Point",
+        coordinates: [parseFloat(longitude), parseFloat(latitude)],
+      };
+    }
+
+    await driver.save({ validateBeforeSave: false });
+
+    // Sync full name on User document as well
+    if (firstName !== undefined || lastName !== undefined) {
+      const fullName =
+        `${driver.firstName} ${driver.middleName || ""} ${driver.lastName}`.trim();
+      await User.findByIdAndUpdate(userId, { name: fullName });
+    }
+
+    const updated = await Driver.findOne({ user: userId }).populate(
+      "user",
+      "name email profileImage",
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      driver: updated,
+    });
+  } catch (error) {
+    console.error("Update Driver Profile Error:", error);
+
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "License number or plate number already in use",
+      });
+    }
 
     res.status(500).json({
       success: false,

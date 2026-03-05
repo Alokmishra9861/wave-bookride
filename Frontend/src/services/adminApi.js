@@ -57,7 +57,7 @@ export const adminApi = {
   getNotifications: () => api.get("/admin/notifications"),
   sendNotification: (body) => api.post("/admin/notifications/send", body),
   markNotifRead: (id) => api.patch(`/admin/notifications/${id}/read`),
-
+  deleteNotification: (id) => api.delete(`/admin/notifications/${id}`),
   // ── Settings ───────────────────────────────────────────────────────────────
   getSettings: () => api.get("/admin/settings"),
   updateSettings: (body) => api.patch("/admin/settings", body),

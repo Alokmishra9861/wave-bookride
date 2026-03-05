@@ -15,8 +15,13 @@ import * as bookingController from "../../controllers/customer/bookingController
 import * as rideController from "../../controllers/customer/rideController.js";
 import { protect } from "../../middleware/authentication.js";
 import { uploadPhoto as uploadMiddleware } from "../../middleware/upload.middleware.js";
+import { getPublicPricing } from "../../controllers/admin/routePricingController.js";
 
 const router = express.Router();
+
+// ── Public ─────────────────────────────────────────────────────────
+// Pricing rates (no auth — needed before user logs in to preview fares)
+router.get("/pricing/rates", getPublicPricing);
 
 // ✅ Email/password login & registration for customers
 router.post("/auth/login", customerLogin);

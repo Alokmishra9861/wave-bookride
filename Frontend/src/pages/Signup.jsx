@@ -14,28 +14,10 @@ import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
 import logo from "../assets/logo.png";
 
-// Only customer and driver can self-register (admin cannot)
-const ROLES = [
-  {
-    id: "customer",
-    label: "Rider",
-    icon: "🧑",
-    accent: "#2563EB",
-    accentText: "#1D4ED8",
-    description: "Book rides instantly or schedule in advance",
-  },
-  {
-    id: "driver",
-    label: "Driver",
-    icon: "🚗",
-    accent: "#059669",
-    accentText: "#047857",
-    description: "Earn by driving on your own schedule",
-  },
-];
+const ACCENT = "#2563EB";
+const ACCENT_TEXT = "#1D4ED8";
 
 export default function Signup() {
-  const [role, setRole] = useState("customer");
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -50,8 +32,6 @@ export default function Signup() {
 
   const navigate = useNavigate();
   const { login } = useAuth();
-
-  const currentRole = ROLES.find((r) => r.id === role);
 
   const set = (field) => (e) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -87,12 +67,11 @@ export default function Signup() {
     try {
       setLoading(true);
 
-      // Backend POST /api/auth/register expects: name, email, password, accountType
       const body = {
         name: form.name.trim(),
         email: form.email.trim().toLowerCase(),
         password: form.password,
-        accountType: role,
+        accountType: "customer",
       };
 
       const res = await api.post("/auth/register", body);
@@ -106,24 +85,14 @@ export default function Signup() {
 
       setSuccess("Account created! Redirecting...");
 
-      // Update AuthContext (stores user, clears old tokens)
       login(user);
 
-      // Re-store token AFTER login() so axios interceptor picks it up
       if (token) {
         localStorage.setItem("token", token);
         localStorage.setItem("authToken", token);
       }
 
-      // Role-based redirect
-      const accountType = user.accountType || role;
-      setTimeout(() => {
-        if (accountType === "driver") {
-          navigate("/driver/dashboard", { replace: true });
-        } else {
-          navigate("/", { replace: true });
-        }
-      }, 800);
+      setTimeout(() => navigate("/", { replace: true }), 800);
     } catch (err) {
       const msg = err.response?.data?.message;
       setError(msg || "Something went wrong. Please try again.");
@@ -194,26 +163,16 @@ export default function Signup() {
           </p>
         </div>
 
-        {/* Role benefit cards */}
-        <div className="relative z-10 p-10 grid grid-cols-2 gap-3 border-t border-white/10">
-          {ROLES.map((r) => (
-            <div
-              key={r.id}
-              className={`rounded-xl p-4 border transition-all duration-200 cursor-pointer ${
-                role === r.id
-                  ? "bg-white/15 border-white/40"
-                  : "bg-white/5 border-white/10"
-              }`}
-              onClick={() => {
-                setRole(r.id);
-                setError("");
-              }}
-            >
-              <div className="text-xl mb-1">{r.icon}</div>
-              <div className="text-white font-semibold text-sm">{r.label}</div>
-              <div className="text-gray-400 text-xs mt-0.5 leading-tight">
-                {r.description}
-              </div>
+        {/* Role benefit cards — removed, single user type only */}
+        <div className="relative z-10 p-10 grid grid-cols-1 gap-3 border-t border-white/10">
+          {[
+            { value: "50K+", label: "Happy riders" },
+            { value: "4.9 ★", label: "App rating" },
+            { value: "Free", label: "Account setup" },
+          ].map((s) => (
+            <div key={s.label} className="flex items-center gap-4">
+              <div className="text-xl font-bold text-white">{s.value}</div>
+              <div className="text-gray-400 text-sm">{s.label}</div>
             </div>
           ))}
         </div>
@@ -240,34 +199,12 @@ export default function Signup() {
             </p>
           </div>
 
-          {/* Role tabs */}
-          <div className="flex gap-2 mb-6 p-1 bg-gray-100 rounded-2xl">
-            {ROLES.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => {
-                  setRole(r.id);
-                  setError("");
-                }}
-                className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                  role === r.id
-                    ? "bg-white text-gray-900 shadow-sm"
-                    : "text-gray-500 hover:text-gray-700"
-                }`}
-              >
-                <span>{r.icon}</span>
-                <span>{r.label}</span>
-              </button>
-            ))}
-          </div>
-
           {/* Card */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
             {/* Role accent bar */}
             <div
-              className="h-1 rounded-full mb-6 transition-all duration-300"
-              style={{ background: currentRole.accent }}
+              className="h-1 rounded-full mb-6"
+              style={{ background: ACCENT }}
             />
 
             {/* Error */}
@@ -415,17 +352,11 @@ export default function Signup() {
               {/* Terms note */}
               <p className="text-xs text-gray-400 leading-relaxed">
                 By creating an account you agree to our{" "}
-                <span
-                  className="font-medium"
-                  style={{ color: currentRole.accentText }}
-                >
+                <span className="font-medium" style={{ color: ACCENT_TEXT }}>
                   Terms of Service
                 </span>{" "}
                 and{" "}
-                <span
-                  className="font-medium"
-                  style={{ color: currentRole.accentText }}
-                >
+                <span className="font-medium" style={{ color: ACCENT_TEXT }}>
                   Privacy Policy
                 </span>
                 .
@@ -436,7 +367,7 @@ export default function Signup() {
                 type="submit"
                 disabled={loading}
                 className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl text-white font-semibold text-sm transition-all duration-200 hover:opacity-90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ background: currentRole.accent }}
+                style={{ background: ACCENT }}
               >
                 {loading ? (
                   <>
@@ -445,7 +376,7 @@ export default function Signup() {
                   </>
                 ) : (
                   <>
-                    Create {currentRole.label} account
+                    Create account
                     <ChevronRight className="w-4 h-4" />
                   </>
                 )}
@@ -459,7 +390,7 @@ export default function Signup() {
             <Link
               to="/login"
               className="font-semibold transition-colors"
-              style={{ color: currentRole.accentText }}
+              style={{ color: ACCENT_TEXT }}
             >
               Sign in →
             </Link>

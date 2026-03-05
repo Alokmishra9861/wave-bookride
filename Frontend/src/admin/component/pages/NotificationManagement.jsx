@@ -39,6 +39,7 @@ export default function NotificationManagement() {
   });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [deleting, setDeleting] = useState(null);
 
   const fetchNotifs = useCallback(async () => {
     setLoading(true);
@@ -85,6 +86,19 @@ export default function NotificationManagement() {
       await adminApi.markNotifRead(id);
       setNotifs((n) => n.map((x) => (x._id === id ? { ...x, read: true } : x)));
     } catch {}
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm("Delete this notification?")) return;
+    setDeleting(id);
+    try {
+      await adminApi.deleteNotification(id);
+      setNotifs((n) => n.filter((x) => x._id !== id));
+    } catch (e) {
+      setError(e.response?.data?.message || "Failed to delete.");
+    } finally {
+      setDeleting(null);
+    }
   };
 
   const audienceLabel = (a) =>
@@ -339,6 +353,48 @@ export default function NotificationManagement() {
                           Mark read
                         </button>
                       )}
+                      <button
+                        onClick={() => handleDelete(n._id)}
+                        disabled={deleting === n._id}
+                        className="text-xs text-red-500 hover:text-red-700 font-medium whitespace-nowrap disabled:opacity-40"
+                        title="Delete notification"
+                      >
+                        {deleting === n._id ? (
+                          <svg
+                            className="w-3.5 h-3.5 animate-spin inline"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            />
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                            />
+                          </svg>
+                        ) : (
+                          <svg
+                            className="w-3.5 h-3.5 inline"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                            />
+                          </svg>
+                        )}
+                      </button>
                     </div>
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">

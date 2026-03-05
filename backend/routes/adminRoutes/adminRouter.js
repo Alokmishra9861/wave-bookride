@@ -15,7 +15,7 @@ import analyticsRoutes from "./analyticsRoutes.js";
 import routePricingRoutes from "./routePricingRoutes.js";
 import supportRoutes from "./supportRoutes.js";
 import settingsRoutes from "./settingsRoutes.js";
-import notificationRoutes from "../../routes/customerRoutes/notificationRouter.js";
+import notificationRoutes from "./notificationRoutes.js";
 
 const router = express.Router();
 

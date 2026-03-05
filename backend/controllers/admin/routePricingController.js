@@ -71,3 +71,63 @@ export const deleteRoute = async (req, res) => {
     return res.status(404).json({ success: false, message: "Route not found" });
   res.json({ success: true });
 };
+
+/**
+ * Public pricing rates — used by the customer booking UI.
+ * Returns a simplified rate config derived from active routes.
+ * GET /api/pricing/rates  (no auth required)
+ */
+export const getPublicPricing = async (req, res) => {
+  const active = routes.filter(
+    (r) => r.status === "Active" || r.status === "High Demand",
+  );
+
+  const count = active.length || 1;
+  const avgBaseFare =
+    Math.round(
+      (active.reduce((s, r) => s + (r.baseFare || 0), 0) / count) * 100,
+    ) / 100;
+  const avgPricePerKm =
+    Math.round(
+      (active.reduce((s, r) => s + (r.pricePerKm || 0), 0) / count) * 100,
+    ) / 100;
+  const maxSurge = Math.max(...active.map((r) => r.surge || 1), 1);
+
+  // Per-vehicle multipliers applied on top of the base rate
+  const vehicleTypes = [
+    {
+      id: "car",
+      name: "Car",
+      icon: "🚗",
+      description: "Standard 4-seater",
+      capacity: 4,
+      multiplier: 1.0,
+    },
+    {
+      id: "sedan",
+      name: "Sedan",
+      icon: "🚙",
+      description: "Comfortable sedan",
+      capacity: 4,
+      multiplier: 1.3,
+    },
+    {
+      id: "bike",
+      name: "Bike",
+      icon: "🏍️",
+      description: "Fast & affordable",
+      capacity: 1,
+      multiplier: 0.55,
+    },
+  ];
+
+  res.json({
+    success: true,
+    data: {
+      baseFare: avgBaseFare,
+      pricePerKm: avgPricePerKm,
+      surge: maxSurge,
+      vehicleTypes,
+    },
+  });
+};
