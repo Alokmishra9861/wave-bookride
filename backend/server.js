@@ -33,13 +33,21 @@ app.use(compression());
 
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow requests with no origin (mobile apps, curl, Postman)
+    // Allow requests with no origin (mobile apps, curl, Postman, Render health-checks)
     if (!origin) return callback(null, true);
     // Allow any localhost port in development
     if (/^http:\/\/localhost:\d+$/.test(origin)) return callback(null, true);
-    // Allow configured production URL
-    const allowed = process.env.FRONTEND_URL;
-    if (allowed && origin === allowed) return callback(null, true);
+    // Build allowed list from comma-separated ALLOWED_ORIGINS env var
+    // e.g. ALLOWED_ORIGINS=https://wave-bookride.onrender.com,https://wave-frontend.vercel.app
+    const allowedOrigins = (
+      process.env.ALLOWED_ORIGINS ||
+      process.env.FRONTEND_URL ||
+      ""
+    )
+      .split(",")
+      .map((o) => o.trim())
+      .filter(Boolean);
+    if (allowedOrigins.includes(origin)) return callback(null, true);
     callback(new Error(`CORS: origin ${origin} not allowed`));
   },
   credentials: true,
