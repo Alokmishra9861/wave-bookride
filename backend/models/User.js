@@ -13,8 +13,9 @@ const userSchema = new mongoose.Schema(
     },
     email: {
       type: String,
-      required: [true, "Email is required"],
+      required: false,
       unique: true,
+      sparse: true, // allow multiple docs without email (phone-only users)
       lowercase: true,
       match: [
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
@@ -22,10 +23,26 @@ const userSchema = new mongoose.Schema(
       ],
     },
 
+    // Phone (used for Firebase OTP auth)
+    phone: {
+      type: String,
+      unique: true,
+      sparse: true, // allow multiple docs without phone (email-only users)
+      trim: true,
+    },
+
+    // Firebase UID — set when user authenticated via Firebase phone OTP
+    firebaseUid: {
+      type: String,
+      unique: true,
+      sparse: true,
+      select: false,
+    },
+
     // Password
     password: {
       type: String,
-      required: [true, "Password is required"],
+      required: false,
       minlength: [6, "Password must be at least 6 characters"],
       select: false, // Don't return password by default
     },

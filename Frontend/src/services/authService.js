@@ -10,7 +10,11 @@ export const register = async (userData) => {
 
 // POST /api/auth/login
 export const loginUser = async (email, password, accountType = "customer") => {
-  const response = await api.post("/auth/login", { email, password, accountType });
+  const response = await api.post("/auth/login", {
+    email,
+    password,
+    accountType,
+  });
   return response.data;
 };
 

@@ -53,6 +53,7 @@ app.use(cors(corsOptions));
 // ============================================
 
 import authRoutes from "./routes/customerRoutes/authRoutes.js";
+import firebaseAuthRoutes from "./routes/customerRoutes/firebaseAuthRoutes.js";
 import bookingRoutes from "./routes/customerRoutes/bookingRoutes.js";
 import rideRoutes from "./routes/customerRoutes/rideRoutes.js";
 import customerRoutes from "./routes/customerRoutes/customerRoutes.js";
@@ -85,6 +86,7 @@ app.get("/api/health", (req, res) => {
 // ============================================
 
 app.use("/api/auth", authRoutes);
+app.use("/api/auth", firebaseAuthRoutes); // Firebase phone OTP
 app.use("/api/customer", customerRoutes);
 app.use("/api/rides", rideRoutes);
 app.use("/api/bookings", bookingRoutes); // booking CRUD + OTP endpoints live here
